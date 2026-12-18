@@ -1,0 +1,36 @@
+name: 🔄 Keep Supabase Alive
+
+on:
+  schedule:
+    # Jalankan setiap 3 hari sekali (Senin, Kamis jam 08:00 UTC = 15:00 WIB)
+    - cron: '0 8 */3 * *'
+  workflow_dispatch: # Bisa dijalankan manual juga dari GitHub UI
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    name: Ping Supabase Database
+
+    steps:
+      - name: 📡 Ping Supabase REST API
+        run: |
+          echo "Pinging Supabase to prevent pause..."
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            "${{ secrets.SUPABASE_URL }}/rest/v1/categories?select=id&limit=1" \
+            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}")
+          
+          echo "HTTP Status: $STATUS"
+          
+          if [ "$STATUS" -ge 200 ] && [ "$STATUS" -lt 400 ]; then
+            echo "✅ Supabase is alive! Status: $STATUS"
+          else
+            echo "❌ Ping failed with status: $STATUS"
+            exit 1
+          fi
+
+      - name: 📊 Log Result
+        if: always()
+        run: |
+          echo "Ping completed at $(date '+%Y-%m-%d %H:%M:%S UTC')"
+          echo "Next ping scheduled in ~3 days"
