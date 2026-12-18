@@ -33,6 +33,11 @@ const nextConfig: NextConfig = {
         hostname: "*.up.railway.app",
         pathname: "/storage/**",
       },
+      {
+        protocol: "https",
+        hostname: "*.vercel.app",
+        pathname: "/storage/**",
+      },
       // Unsplash CDN (seed data)
       {
         protocol: "https",
